@@ -127,12 +127,20 @@ function loop(now) {
     setStatus("停好了！按 N 下一关", "success");
   }
 
-  // 渲染
+  // 渲染：相机跟随，车头朝上，世界绕车旋转
   clear(ctx, canvas.width, canvas.height);
+  ctx.save();
+  applyCamera(ctx, car, canvas.width, canvas.height);
+  drawGrid(ctx, level.world);
   drawWalls(ctx, level.walls);
   drawCones(ctx, level.cones);
   drawTarget(ctx, level.target);
   drawCar(ctx, car);
+  ctx.restore();
+
+  // 屏幕固定层：目标方向箭头 + 距离
+  drawTargetArrow(ctx, car, level.target, canvas.width, canvas.height);
+  drawTargetDist(ctx, car, level.target, canvas.width);
 
   // HUD
   const kmh = Math.abs(car.speed * 3.6).toFixed(1);
