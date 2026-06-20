@@ -1,0 +1,147 @@
+// 主游戏循环
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const levelNameEl = document.getElementById("level-name");
+const levelTitleEl = document.getElementById("level-title");
+const levelDescEl = document.getElementById("level-desc");
+const levelListEl = document.getElementById("level-list");
+const statusEl = document.getElementById("status");
+const speedEl = document.getElementById("speed");
+const steerEl = document.getElementById("steer");
+const hintEl = document.getElementById("hint");
+
+let currentLevel = 0;
+let car = null;
+let level = null;
+let input = { throttle: 0, brake: 0, steer: 0, handbrake: false };
+let doneLevels = new Set();
+let statusTimer = 0;
+
+const keys = {};
+window.addEventListener("keydown", (e) => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === " ") e.preventDefault();
+  if (e.key.toLowerCase() === "r") loadLevel(currentLevel);
+  if (e.key.toLowerCase() === "n") loadLevel((currentLevel + 1) % LEVELS.length);
+});
+window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+function loadLevel(idx) {
+  currentLevel = idx;
+  level = LEVELS[idx];
+  car = new Car(level.car.x, level.car.y, level.car.heading);
+  statusEl.textContent = "进行中";
+  statusEl.className = "";
+  hintEl.textContent = level.hint || "";
+  levelNameEl.textContent = `第 ${idx + 1} 关 · ${level.name}`;
+  levelTitleEl.textContent = `第 ${idx + 1} 关：${level.name}`;
+  levelDescEl.textContent = level.desc;
+  renderLevelList();
+}
+
+function renderLevelList() {
+  levelListEl.innerHTML = "";
+  LEVELS.forEach((lv, i) => {
+    const div = document.createElement("div");
+    div.className = "level-item" + (i === currentLevel ? " active" : "") + (doneLevels.has(i) ? " done" : "");
+    div.innerHTML = `<span>${i + 1}. ${lv.name}</span>`;
+    div.onclick = () => loadLevel(i);
+    levelListEl.appendChild(div);
+  });
+}
+
+function readInput() {
+  input.throttle = (keys["arrowup"] || keys["w"]) ? 1 : 0;
+  input.brake = (keys["arrowdown"] || keys["s"]) ? 1 : 0;
+  input.steer = 0;
+  if (keys["arrowleft"] || keys["a"]) input.steer -= 1;
+  if (keys["arrowright"] || keys["d"]) input.steer += 1;
+  input.handbrake = !!keys[" "];
+}
+
+function checkCollisions() {
+  const corners = car.corners();
+  for (const w of level.walls) {
+    const wCorners = [
+      { x: w.x, y: w.y },
+      { x: w.x + w.w, y: w.y },
+      { x: w.x + w.w, y: w.y + w.h },
+      { x: w.x, y: w.y + w.h },
+    ];
+    if (obbIntersect(corners, wCorners)) return true;
+  }
+  if (level.cones) {
+    for (const c of level.cones) {
+      // 桩桶视为半径 0.25m 的圆，用车身角点距离粗判
+      for (const cn of corners) {
+        if (Math.hypot(cn.x - c.x, cn.y - c.y) < 0.25 + 0.1) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function checkParked() {
+  const t = level.target;
+  const dx = car.x - t.x;
+  const dy = car.y - t.y;
+  const dist = Math.hypot(dx, dy);
+  const angDiff = Math.abs(normalizeAngle(car.heading - t.heading));
+  // 默认严格匹配朝向；allowReverse 关卡允许车头朝相反方向（如倒车入库车头朝里/朝外都算）
+  const angOk = angDiff < deg2rad(10) ||
+    (t.allowReverse && Math.abs(angDiff - Math.PI) < deg2rad(10));
+  return dist < (t.tolerance || level.tolerance) && angOk;
+}
+
+function normalizeAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+function setStatus(text, cls) {
+  statusEl.textContent = text;
+  statusEl.className = cls;
+  statusTimer = 2.0;
+}
+
+document.getElementById("reset").onclick = () => loadLevel(currentLevel);
+document.getElementById("next").onclick = () => loadLevel((currentLevel + 1) % LEVELS.length);
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.033, (now - lastT) / 1000);
+  lastT = now;
+
+  readInput();
+  const wasMoving = !car.crashed && !car.parked;
+  car.update(dt, input);
+
+  if (wasMoving && checkCollisions()) {
+    car.crashed = true;
+    setStatus("撞了！按 R 重试", "fail");
+  } else if (wasMoving && Math.abs(car.speed) < 0.1 && checkParked()) {
+    car.parked = true;
+    doneLevels.add(currentLevel);
+    renderLevelList();
+    setStatus("停好了！按 N 下一关", "success");
+  }
+
+  // 渲染
+  clear(ctx, canvas.width, canvas.height);
+  drawWalls(ctx, level.walls);
+  drawCones(ctx, level.cones);
+  drawTarget(ctx, level.target);
+  drawCar(ctx, car);
+
+  // HUD
+  const kmh = Math.abs(car.speed * 3.6).toFixed(1);
+  speedEl.textContent = `${kmh} km/h`;
+  const steerDeg = (car.steer * 180 / Math.PI).toFixed(0);
+  steerEl.textContent = `方向 ${steerDeg}°`;
+
+  requestAnimationFrame(loop);
+}
+
+loadLevel(0);
+requestAnimationFrame(loop);

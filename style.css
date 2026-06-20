@@ -1,0 +1,59 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #1a1d23;
+  color: #e0e0e0;
+  min-height: 100vh;
+  padding: 16px;
+}
+#app { max-width: 1240px; margin: 0 auto; }
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid #2a2e36;
+  margin-bottom: 12px;
+}
+header h1 { font-size: 22px; font-weight: 600; }
+#hud { display: flex; gap: 18px; font-size: 14px; color: #9aa0a6; }
+#hud span { padding: 4px 10px; background: #25292f; border-radius: 4px; }
+#status.success { color: #4ade80; }
+#status.fail { color: #f87171; }
+main { display: flex; gap: 14px; align-items: flex-start; }
+canvas {
+  background: #2a2e36;
+  border: 2px solid #3a3f48;
+  border-radius: 6px;
+  display: block;
+}
+#panel {
+  width: 240px; flex-shrink: 0;
+  background: #25292f; border-radius: 6px; padding: 14px;
+  font-size: 13px; line-height: 1.6;
+}
+#panel h2 { font-size: 16px; margin-bottom: 6px; }
+#panel h3 { font-size: 13px; margin: 14px 0 6px; color: #9aa0a6; }
+#panel p { color: #c0c4ca; margin-bottom: 12px; }
+#panel ul { list-style: none; color: #9aa0a6; }
+#panel ul li { padding: 2px 0; }
+#panel button {
+  margin-top: 8px; margin-right: 6px;
+  padding: 6px 12px;
+  background: #3a3f48; color: #e0e0e0;
+  border: 1px solid #4a4f58; border-radius: 4px;
+  cursor: pointer; font-size: 13px;
+}
+#panel button:hover { background: #4a4f58; }
+#level-list { display: flex; flex-direction: column; gap: 4px; }
+.level-item {
+  padding: 6px 10px; background: #2a2e36; border-radius: 4px;
+  cursor: pointer; font-size: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.level-item:hover { background: #3a3f48; }
+.level-item.active { background: #3a5a8a; border-left: 3px solid #6aa8ff; }
+.level-item.done::after { content: "✓"; color: #4ade80; }
+footer {
+  margin-top: 12px; padding: 8px 12px;
+  background: #25292f; border-radius: 4px;
+  font-size: 13px; color: #9aa0a6; min-height: 32px;
+}

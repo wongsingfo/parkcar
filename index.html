@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>停车练习 · Parking Trainer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>停车练习</h1>
+    <div id="hud">
+      <span id="level-name">—</span>
+      <span id="status">—</span>
+      <span id="speed">0 km/h</span>
+      <span id="steer">方向 0°</span>
+    </div>
+  </header>
+  <main>
+    <canvas id="game" width="900" height="640"></canvas>
+    <aside id="panel">
+      <h2 id="level-title">关卡</h2>
+      <p id="level-desc"></p>
+      <div id="level-list"></div>
+      <h3>操作</h3>
+      <ul>
+        <li>↑ / W：油门</li>
+        <li>↓ / S：刹车 / 倒车</li>
+        <li>← → / A D：转向</li>
+        <li>空格：手刹</li>
+        <li>R：重置本关</li>
+        <li>N：下一关</li>
+      </ul>
+      <button id="reset">重置 (R)</button>
+      <button id="next">下一关 (N)</button>
+    </aside>
+  </main>
+  <footer>
+    <span id="hint"></span>
+  </footer>
+</div>
+<script src="js/vec.js"></script>
+<script src="js/car.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
