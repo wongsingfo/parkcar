@@ -18,7 +18,8 @@ const LEVELS = [
     name: "侧方停车",
     desc: "在两辆停着的车间把车倒入路边车位。先向前开过车位，再倒车入位。",
     world: { w: 30, h: 16 },
-    car: { x: 1.5, y: 10.5, heading: 0 },
+    // 车起点：已开过车位，在车位右前方，需 R 档倒车入位
+    car: { x: 15, y: 10.5, heading: 0 },
     // 车位 x:5~12.5，后车 x:0.4~4.5，前车 x:13~17.6；车身中心 (8.75, 12.39)，后轴 7.46
     target: { x: 7.46, y: 12.2, heading: 0, w: 4.63, h: 1.78, allowReverse: true },
     walls: [
@@ -29,7 +30,7 @@ const LEVELS = [
       { x: 0.4, y: 11.5, w: 4.1, h: 1.78 },
       { x: 13, y: 11.5, w: 4.6, h: 1.78 },
     ],
-    hint: "提示：先开过车位，让后轮对齐前车保险杠，再向右打死倒车。",
+    hint: "提示：挂 R 档，向右打死倒车，车尾画弧进入车位；车身转正后回正方向。",
     tolerance: 0.7,
   },
 
@@ -63,8 +64,8 @@ const LEVELS = [
     name: "窄库出车",
     desc: "窄库里空间不足以一次调头，需多次前进倒退完成 180° 转向，再驶出。",
     world: { w: 22, h: 16 },
-    car: { x: 4, y: 8, heading: 0 },
-    target: { x: 4, y: 8, heading: Math.PI, w: 4.63, h: 1.78 },
+    car: { x: 5, y: 8, heading: 0 },
+    target: { x: 5, y: 8, heading: Math.PI, w: 4.63, h: 1.78 },
     walls: [
       { x: 0, y: 0, w: 22, h: 0.4 },
       { x: 0, y: 15.6, w: 22, h: 0.4 },
@@ -108,7 +109,7 @@ const LEVELS = [
     desc: "穿过 S 形弯道上的桩桶，练习连续转向与车身控制。",
     world: { w: 30, h: 14 },
     car: { x: 2, y: 7, heading: 0 },
-    target: { x: 27, y: 7, heading: 0, w: 6, h: 3, isExit: true },
+    target: { x: 25, y: 7, heading: 0, w: 6, h: 3, isExit: true },
     walls: [
       { x: 0, y: 0, w: 30, h: 0.4 },
       { x: 0, y: 13.6, w: 30, h: 0.4 },
