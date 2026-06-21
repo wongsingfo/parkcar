@@ -29,10 +29,9 @@ window.addEventListener("keydown", (e) => {
   if (k === "n") loadLevel((currentLevel + 1) % LEVELS.length);
   if (k === "g") car && car.toggleGear();
   if (k === "a" && car) {
-    AI.active = !AI.active;
-    AI.path = null;
-    AI.pathIdx = 0;
-    AI.replanTimer = 0;
+    const turnOn = !AI.active;
+    resetAI();
+    AI.active = turnOn;
     aiBtn.classList.toggle("on", AI.active);
     if (AI.active) setStatus("AI 接管", "");
   }
@@ -125,10 +124,9 @@ document.getElementById("next").onclick = () => loadLevel((currentLevel + 1) % L
 document.getElementById("shift").onclick = () => car && car.toggleGear();
 aiBtn.onclick = () => {
   if (!car) return;
-  AI.active = !AI.active;
-  AI.path = null;
-  AI.pathIdx = 0;
-  AI.replanTimer = 0;
+  const turnOn = !AI.active;
+  resetAI();
+  AI.active = turnOn;
   aiBtn.classList.toggle("on", AI.active);
   if (AI.active) setStatus("AI 接管", "");
 };
