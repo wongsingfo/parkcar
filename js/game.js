@@ -8,6 +8,7 @@ const levelListEl = document.getElementById("level-list");
 const statusEl = document.getElementById("status");
 const speedEl = document.getElementById("speed");
 const steerEl = document.getElementById("steer");
+const gearEl = document.getElementById("gear");
 const hintEl = document.getElementById("hint");
 
 let currentLevel = 0;
@@ -19,10 +20,13 @@ let statusTimer = 0;
 
 const keys = {};
 window.addEventListener("keydown", (e) => {
-  keys[e.key.toLowerCase()] = true;
+  const k = e.key.toLowerCase();
+  keys[k] = true;
   if (e.key === " ") e.preventDefault();
-  if (e.key.toLowerCase() === "r") loadLevel(currentLevel);
-  if (e.key.toLowerCase() === "n") loadLevel((currentLevel + 1) % LEVELS.length);
+  if (k === "arrowdown" || k === "s") e.preventDefault(); // 下箭头无效，但阻止页面滚动
+  if (k === "r") loadLevel(currentLevel);
+  if (k === "n") loadLevel((currentLevel + 1) % LEVELS.length);
+  if (k === "g") car && car.toggleGear();
 });
 window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
 
@@ -52,11 +56,11 @@ function renderLevelList() {
 
 function readInput() {
   input.throttle = (keys["arrowup"] || keys["w"]) ? 1 : 0;
-  input.brake = (keys["arrowdown"] || keys["s"]) ? 1 : 0;
+  input.brake = (keys[" "]) ? 1 : 0;
   input.steer = 0;
   if (keys["arrowleft"] || keys["a"]) input.steer -= 1;
   if (keys["arrowright"] || keys["d"]) input.steer += 1;
-  input.handbrake = !!keys[" "];
+  input.handbrake = false; // 手刹合并到刹车
 }
 
 function checkCollisions() {
@@ -107,6 +111,7 @@ function setStatus(text, cls) {
 
 document.getElementById("reset").onclick = () => loadLevel(currentLevel);
 document.getElementById("next").onclick = () => loadLevel((currentLevel + 1) % LEVELS.length);
+document.getElementById("shift").onclick = () => car && car.toggleGear();
 
 let lastT = performance.now();
 function loop(now) {
@@ -147,6 +152,12 @@ function loop(now) {
   speedEl.textContent = `${kmh} km/h`;
   const steerDeg = (car.steer * 180 / Math.PI).toFixed(0);
   steerEl.textContent = `方向 ${steerDeg}°`;
+  gearEl.textContent = `档位 ${car.gear}`;
+  gearEl.className = car.gear === "R" ? "reverse" : "";
+  if (car.gearError > 0) {
+    gearEl.textContent = "请先停车再换挡";
+    gearEl.className = "fail";
+  }
 
   requestAnimationFrame(loop);
 }

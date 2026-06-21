@@ -18,6 +18,9 @@ header h1 { font-size: 22px; font-weight: 600; }
 #hud span { padding: 4px 10px; background: #25292f; border-radius: 4px; }
 #status.success { color: #4ade80; }
 #status.fail { color: #f87171; }
+#gear { color: #6aa8ff; font-weight: 600; }
+#gear.reverse { color: #f87171; }
+#gear.fail { color: #fbbf24; }
 main { display: flex; gap: 14px; align-items: flex-start; }
 canvas {
   background: #2a2e36;

@@ -12,6 +12,7 @@
     <div id="hud">
       <span id="level-name">—</span>
       <span id="status">—</span>
+      <span id="gear">档位 D</span>
       <span id="speed">0 km/h</span>
       <span id="steer">方向 0°</span>
     </div>
@@ -25,12 +26,13 @@
       <h3>操作</h3>
       <ul>
         <li>↑ / W：油门</li>
-        <li>↓ / S：刹车 / 倒车</li>
+        <li>空格：刹车</li>
         <li>← → / A D：转向</li>
-        <li>空格：手刹</li>
-        <li>R：重置本关</li>
-        <li>N：下一关</li>
+        <li>G 或下方按钮：切换 D / R 档</li>
+        <li>↓：无效（倒车请换 R 档）</li>
+        <li>R：重置本关　N：下一关</li>
       </ul>
+      <button id="shift">换挡 D / R (G)</button>
       <button id="reset">重置 (R)</button>
       <button id="next">下一关 (N)</button>
     </aside>

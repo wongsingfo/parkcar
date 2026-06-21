@@ -27,9 +27,20 @@ class Car {
     this.handbrake = false;
     this.crashed = false;
     this.parked = false;
+    this.gear = "D";      // "D" 前进挡 / "R" 倒挡
+    this.gearError = 0;   // 换挡失败提示计时
   }
 
-  // 油门 0~1，刹车 0~1（刹车同时允许反向倒车）
+  // 切换档位，仅在车停稳时允许
+  toggleGear() {
+    if (Math.abs(this.speed) < 0.15) {
+      this.gear = this.gear === "D" ? "R" : "D";
+      this.gearError = 0;
+    } else {
+      this.gearError = 1.5;
+    }
+  }
+
   update(dt, input) {
     if (this.crashed || this.parked) {
       this.speed *= 0.9;
@@ -37,31 +48,32 @@ class Car {
     }
     const spec = CAR_SPEC;
     this.handbrake = !!input.handbrake;
+    if (this.gearError > 0) this.gearError -= dt;
 
-    // 油门 / 刹车
     const throttle = clamp(input.throttle, 0, 1);
     const brake = clamp(input.brake, 0, 1);
+    const dir = this.gear === "D" ? 1 : -1;
+
     if (this.handbrake) {
       this.speed *= Math.max(0, 1 - 6 * dt);
     } else if (brake > 0) {
-      if (this.speed > 0.05) {
-        // 前进中：刹车减速
-        this.speed -= brake * spec.brake * dt;
-        if (this.speed < 0) this.speed = 0;
+      // 刹车：与速度方向相反
+      if (this.speed * dir > 0.05) {
+        this.speed -= brake * spec.brake * dt * Math.sign(this.speed);
+        if (this.speed * dir < 0) this.speed = 0;
+      } else if (this.speed * dir < -0.05) {
+        // 反向滑行时刹车也减速
+        this.speed -= brake * spec.brake * dt * Math.sign(this.speed);
+        if (this.speed * dir > 0) this.speed = 0;
       } else {
-        // 已停住：持续按刹车 = 倒车
-        this.speed -= brake * spec.accel * 0.7 * dt;
-        this.speed = Math.max(this.speed, spec.reverseMaxSpeed);
+        this.speed = 0;
       }
     } else if (throttle > 0) {
-      if (this.speed < 0) {
-        // 倒车中按油门 = 先刹车
-        this.speed += throttle * spec.brake * dt;
-        if (this.speed > 0) this.speed = 0;
-      } else {
-        this.speed += throttle * spec.accel * dt;
-        this.speed = Math.min(this.speed, spec.maxSpeed);
-      }
+      // 油门沿当前档位方向加速
+      const targetMax = dir > 0 ? spec.maxSpeed : spec.reverseMaxSpeed;
+      this.speed += throttle * spec.accel * dt * dir;
+      if (dir > 0) this.speed = Math.min(this.speed, targetMax);
+      else this.speed = Math.max(this.speed, targetMax);
     } else {
       // 滑行阻力
       this.speed -= this.speed * spec.drag * dt;
