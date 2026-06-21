@@ -17,6 +17,7 @@ let level = null;
 let input = { throttle: 0, brake: 0, steer: 0, handbrake: false };
 let doneLevels = new Set();
 let statusTimer = 0;
+let parkLockTimer = 0; // 解除停车后短时锁定，防止刚给油又被判停好
 const aiBtn = document.getElementById("ai");
 
 const keys = {};
@@ -146,17 +147,26 @@ function loop(now) {
       input.steer = aiCmd.steer;
     }
   }
+
+  // 过关后允许继续操作：停好后玩家给油即解除停车状态，可继续驶离
+  if (car.parked && input.throttle > 0) {
+    car.parked = false;
+    parkLockTimer = 1.2;
+    setStatus("继续练习", "");
+  }
+  if (parkLockTimer > 0) parkLockTimer -= dt;
+
   const wasMoving = !car.crashed && !car.parked;
   car.update(dt, input);
 
   if (wasMoving && checkCollisions()) {
     car.crashed = true;
     setStatus("撞了！按 R 重试", "fail");
-  } else if (wasMoving && Math.abs(car.speed) < 0.1 && checkParked()) {
+  } else if (wasMoving && parkLockTimer <= 0 && Math.abs(car.speed) < 0.1 && checkParked()) {
     car.parked = true;
     doneLevels.add(currentLevel);
     renderLevelList();
-    setStatus("停好了！按 N 下一关", "success");
+    setStatus("停好了！按 N 下一关，或给油继续练习", "success");
     if (AI.active) {
       AI.active = false;
       aiBtn.classList.remove("on");
