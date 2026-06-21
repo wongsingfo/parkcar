@@ -407,7 +407,7 @@ function terminalAlignCommand(car, level, runEnd) {
   let best = null;
 
   for (const gear of ["D", "R"]) {
-    for (const steer of [-1, 1]) {
+    for (const steer of [-1, 0, 1]) {
       const sim = simulateTerminalArc(car, level, gear, steer, 1.15);
       if (!sim) continue;
       const err = targetHeadingError(sim.heading, target, runEnd.heading);
@@ -456,7 +456,8 @@ function trackPath(car, level, st) {
     const tol = level.target.tolerance || level.tolerance;
     const goalErr = targetHeadingError(car.heading, level.target, runEnd.heading);
     const aligned = goalErr.abs < deg2rad(4);
-    if (distToEnd < tol && aligned) {
+    const distToTarget = Math.hypot(level.target.x - car.x, level.target.y - car.y);
+    if (distToTarget < tol && aligned) {
       if (Math.abs(car.speed) < 0.2) {
         st.done = true;
         return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: true };
@@ -464,7 +465,9 @@ function trackPath(car, level, st) {
       return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: false };
     }
 
-    if (distToEnd < Math.max(tol + 0.3, 0.6) && goalErr.abs > deg2rad(4)) {
+    // 末段对准：朝向偏差大，或离真实目标还远（如侧方停到车位口没倒进去）
+    if (distToEnd < Math.max(tol + 0.3, 0.6) &&
+        (goalErr.abs > deg2rad(4) || distToTarget > tol)) {
       const terminalCmd = terminalAlignCommand(car, level, runEnd);
       if (terminalCmd) return terminalCmd;
     }
