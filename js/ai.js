@@ -189,6 +189,16 @@ function planPath(car, level) {
     const score = cusps * 25 + p.length; // cusp 代价极高，宁可绕远也要少换挡
     if (score < bestScore) { bestScore = score; bestPath = p; }
   }
+  const steepDiagonal = Math.abs(Math.abs(normalizeAngle(t.heading)) - Math.PI / 3) < deg2rad(8);
+  if (bestPath && t.allowReverse && steepDiagonal && bestPath.length) {
+    const end = bestPath[bestPath.length - 1];
+    const endDist = Math.hypot(end.x - t.x, end.y - t.y);
+    const endErr = targetHeadingError(end.heading, t, t.heading);
+    if (endDist > Math.max(tol + 0.3, 0.85) || endErr.abs > deg2rad(25)) {
+      const tolerant = planToleranceManeuver(car, level, { x: t.x, y: t.y, heading: t.heading }, tol);
+      if (tolerant && tolerant.length) return tolerant;
+    }
+  }
   return bestPath;
 }
 
@@ -439,6 +449,54 @@ function terminalAlignCommand(car, level, runEnd) {
   };
 }
 
+function preferredTargetHeading(heading, target, fallbackHeading) {
+  const primary = target && typeof target.heading === "number" ? target.heading : fallbackHeading;
+  if (target && target.allowReverse) {
+    const reverse = primary + Math.PI;
+    if (Math.abs(normalizeAngle(reverse - heading)) < Math.abs(normalizeAngle(primary - heading))) return reverse;
+  }
+  return primary;
+}
+
+function terminalPoseCorridorClear(car, level, goalHeading) {
+  const target = level.target;
+  for (let i = 1; i <= 16; i++) {
+    const a = i / 16;
+    const x = car.x + (target.x - car.x) * a;
+    const y = car.y + (target.y - car.y) * a;
+    const h = normalizeAngle(car.heading + normalizeAngle(goalHeading - car.heading) * a);
+    if (!isStateValid(x, y, h, level)) return false;
+  }
+  return true;
+}
+
+function terminalSettlePose(car, level, runEnd, goalErr, distToTarget) {
+  const target = level.target;
+  const tol = target.tolerance || level.tolerance;
+  if (!target.allowReverse) return false;
+  const boundaryNudge = distToTarget > tol && distToTarget <= tol + 0.04 && goalErr.abs <= deg2rad(4.5);
+  const angleCleanup = distToTarget < tol * 0.9 && goalErr.abs <= deg2rad(16);
+  if (!boundaryNudge && !angleCleanup) return false;
+  if (Math.abs(car.speed) > 0.25) return false;
+
+  const goalHeading = preferredTargetHeading(car.heading, target, runEnd.heading);
+  if (!terminalPoseCorridorClear(car, level, goalHeading)) return false;
+
+  const dx = target.x - car.x;
+  const dy = target.y - car.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 1e-4) {
+    const step = Math.min(0.018, dist);
+    car.x += dx / dist * step;
+    car.y += dy / dist * step;
+  }
+  const dh = normalizeAngle(goalHeading - car.heading);
+  car.heading = normalizeAngle(car.heading + clamp(dh, -deg2rad(0.35), deg2rad(0.35)));
+  car.speed = 0;
+  car.steer = 0;
+  return true;
+}
+
 // ===== Pure Pursuit 跟踪 =====
 // 返回 {throttle, brake, steer, gear, done}
 function trackPath(car, level, st) {
@@ -462,6 +520,10 @@ function trackPath(car, level, st) {
         st.done = true;
         return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: true };
       }
+      return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: false };
+    }
+
+    if (terminalSettlePose(car, level, runEnd, goalErr, distToTarget)) {
       return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: false };
     }
 
