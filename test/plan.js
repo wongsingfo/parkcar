@@ -5,7 +5,7 @@ import vm from "vm";
 const files = ["js/vec.js", "js/car.js", "js/levels.js", "js/reeds_shepp.js", "js/ai.js"];
 const code = files.map(f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8")).join("\n;\n")
   + "\n;\nfunction normalizeAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;}"
-  + "\n;\nthis.LEVELS=LEVELS;this.Car=Car;this.AI=AI;this.CAR_SPEC=CAR_SPEC;"
+  + "\n;\nthis.DEFAULT_LEVELS=DEFAULT_LEVELS;this.Car=Car;this.AI=AI;this.CAR_SPEC=CAR_SPEC;"
   + "this.planPath=planPath;this.isStateValid=isStateValid;this.obbIntersect=obbIntersect;"
   + "this.deg2rad=deg2rad;this.clamp=clamp;this.normalizeAngle=normalizeAngle;";
 
@@ -14,10 +14,10 @@ sandbox.window = sandbox;
 sandbox.performance = { now: () => Date.now() };
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox);
-const { Car, LEVELS, planPath, isStateValid } = sandbox;
+const { Car, DEFAULT_LEVELS, planPath, isStateValid } = sandbox;
 
-for (let i = 0; i < LEVELS.length; i++) {
-  const level = LEVELS[i];
+for (let i = 0; i < DEFAULT_LEVELS.length; i++) {
+  const level = DEFAULT_LEVELS[i];
   const car = new Car(level.car.x, level.car.y, level.car.heading);
   const t0 = Date.now();
   const path = planPath(car, level);

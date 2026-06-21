@@ -1,4 +1,5 @@
 // 主游戏循环
+LevelStore.init();
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const levelNameEl = document.getElementById("level-name");
@@ -10,7 +11,9 @@ const speedEl = document.getElementById("speed");
 const steerEl = document.getElementById("steer");
 const gearEl = document.getElementById("gear");
 const hintEl = document.getElementById("hint");
+const editBtn = document.getElementById("edit-btn");
 
+let LEVELS = LevelStore.all();
 let currentLevel = 0;
 let car = null;
 let level = null;
@@ -20,14 +23,17 @@ let statusTimer = 0;
 let parkLockTimer = 0; // 解除停车后短时锁定，防止刚给油又被判停好
 const aiBtn = document.getElementById("ai");
 
+function refreshLevels() { LEVELS = LevelStore.all(); }
+
 const keys = {};
 window.addEventListener("keydown", (e) => {
+  if (App.mode !== "play") return; // 编辑模式下不接管游戏按键
   const k = e.key.toLowerCase();
   keys[k] = true;
   if (e.key === " ") e.preventDefault();
   if (k === "arrowdown" || k === "s") e.preventDefault(); // 下箭头无效，但阻止页面滚动
   if (k === "r") loadLevel(currentLevel);
-  if (k === "n") loadLevel((currentLevel + 1) % LEVELS.length);
+  if (k === "n" && LEVELS.length) loadLevel((currentLevel + 1) % LEVELS.length);
   if (k === "g") car && car.toggleGear();
   if (k === "a" && car) {
     const turnOn = !AI.active;
@@ -40,18 +46,30 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
 
 function loadLevel(idx) {
+  refreshLevels();
+  if (idx < 0 || idx >= LEVELS.length) {
+    levelListEl.innerHTML = '<div style="color:#9aa0a6;padding:8px">无关卡，去编辑器创建</div>';
+    return;
+  }
   currentLevel = idx;
   level = LEVELS[idx];
   car = new Car(level.car.x, level.car.y, level.car.heading);
   statusEl.textContent = "进行中";
   statusEl.className = "";
   hintEl.textContent = level.hint || "";
-  levelNameEl.textContent = `第 ${idx + 1} 关 · ${level.name}`;
-  levelTitleEl.textContent = `第 ${idx + 1} 关：${level.name}`;
+  levelNameEl.textContent = `${idx + 1}/${LEVELS.length} · ${level.name}`;
+  levelTitleEl.textContent = `${idx + 1}. ${level.name}`;
   levelDescEl.textContent = level.desc;
   resetAI();
   aiBtn.classList.remove("on");
   renderLevelList();
+}
+
+// 编辑器试玩入口：按 id 加载
+function loadLevelById(id) {
+  refreshLevels();
+  const idx = LEVELS.findIndex(l => l.id === id);
+  if (idx >= 0) loadLevel(idx);
 }
 
 function renderLevelList() {
@@ -59,7 +77,7 @@ function renderLevelList() {
   LEVELS.forEach((lv, i) => {
     const div = document.createElement("div");
     div.className = "level-item" + (i === currentLevel ? " active" : "") + (doneLevels.has(i) ? " done" : "");
-    div.innerHTML = `<span>${i + 1}. ${lv.name}</span>`;
+    div.innerHTML = `<span>${i + 1}. ${lv.name}${lv.builtin ? "" : " ✎"}</span>`;
     div.onclick = () => loadLevel(i);
     levelListEl.appendChild(div);
   });
@@ -121,7 +139,7 @@ function setStatus(text, cls) {
 }
 
 document.getElementById("reset").onclick = () => loadLevel(currentLevel);
-document.getElementById("next").onclick = () => loadLevel((currentLevel + 1) % LEVELS.length);
+document.getElementById("next").onclick = () => { if (LEVELS.length) loadLevel((currentLevel + 1) % LEVELS.length); };
 document.getElementById("shift").onclick = () => car && car.toggleGear();
 aiBtn.onclick = () => {
   if (!car) return;
@@ -131,9 +149,16 @@ aiBtn.onclick = () => {
   aiBtn.classList.toggle("on", AI.active);
   if (AI.active) setStatus("AI 接管", "");
 };
+if (editBtn) editBtn.onclick = () => App.toEdit(currentLevelId());
+
+function currentLevelId() {
+  return level ? level.id : (LEVELS[0] && LEVELS[0].id);
+}
 
 let lastT = performance.now();
 function loop(now) {
+  // 编辑模式下暂停游戏循环渲染
+  if (App.mode !== "play") { lastT = now; requestAnimationFrame(loop); return; }
   const dt = Math.min(0.033, (now - lastT) / 1000);
   lastT = now;
 

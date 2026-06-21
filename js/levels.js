@@ -12,9 +12,11 @@ const SPOT = {
   diagonal: { len: 5.0, wid: 2.5 },   // 斜列
 };
 
-const LEVELS = [
+const DEFAULT_LEVELS = [
   // 1. 侧方停车：路边两车之间，需倒入
   {
+    id: "builtin-0",
+    builtin: true,
     name: "侧方停车",
     desc: "在两辆停着的车间把车倒入路边车位。先向前开过车位，再倒车入位。",
     world: { w: 30, h: 16 },
@@ -36,6 +38,8 @@ const LEVELS = [
 
   // 2. 倒车入库：通道沿 x，车位在下方，车开过车位后倒车入位
   {
+    id: "builtin-1",
+    builtin: true,
     name: "倒车入库",
     desc: "垂直车位倒车入库。先开过车位，挂 R 档向右打死倒车，让车尾画弧进入车位。",
     world: { w: 28, h: 18 },
@@ -61,6 +65,8 @@ const LEVELS = [
 
   // 3. 窄库出车：窄空间调头，需多次前进倒退，调头后从左侧出口驶出
   {
+    id: "builtin-2",
+    builtin: true,
     name: "窄库出车",
     desc: "窄库里空间不足以一次调头，需多次前进倒退完成 180° 转向，再从左侧出口驶出。",
     world: { w: 22, h: 16 },
@@ -83,6 +89,8 @@ const LEVELS = [
 
   // 4. 斜列停车：45° 斜位倒车入位
   {
+    id: "builtin-3",
+    builtin: true,
     name: "斜列停车",
     desc: "45° 斜列车位倒入。比垂直车位更友好，但需对准角度。",
     world: { w: 28, h: 16 },
@@ -106,6 +114,8 @@ const LEVELS = [
 
   // 5. S 弯绕桩：连续避障
   {
+    id: "builtin-4",
+    builtin: true,
     name: "S 弯绕桩",
     desc: "穿过 S 形弯道上的桩桶，练习连续转向与车身控制。",
     world: { w: 30, h: 14 },
@@ -129,6 +139,8 @@ const LEVELS = [
 
   // 6. 直角转弯入库：L 形巷道，90° 左转后前进入库
   {
+    id: "builtin-5",
+    builtin: true,
     name: "直角转弯入库",
     desc: "L 形巷道里 90° 左转，然后直行进入巷尾车位。转弯半径 5.3m，右前角画弧半径 7.16m，转角处需留足空间。",
     world: { w: 22, h: 18 },

@@ -37,18 +37,63 @@
       <button id="shift">换挡 D / R (G)</button>
       <button id="reset">重置 (R)</button>
       <button id="next">下一关 (N)</button>
+      <button id="edit-btn" class="edit-entry">编辑地图</button>
     </aside>
   </main>
   <footer>
     <span id="hint"></span>
   </footer>
 </div>
+
+<div id="editor">
+  <header>
+    <h1>地图编辑器</h1>
+    <div id="ed-toolbar">
+      <select id="ed-level-select"></select>
+      <button id="ed-new">新建</button>
+      <button id="ed-duplicate">复制</button>
+      <button id="ed-delete">删除</button>
+      <button id="ed-reset-all">重置全部</button>
+      <span class="ed-sep"></span>
+      <button id="ed-save">保存</button>
+      <button id="ed-tryplay" class="primary">试玩</button>
+      <button id="ed-export">导出</button>
+      <button id="ed-import">导入</button>
+      <input type="file" id="ed-import-file" accept="application/json" style="display:none">
+      <button id="ed-back">返回游戏</button>
+    </div>
+  </header>
+  <main>
+    <aside id="ed-tools">
+      <h3>工具</h3>
+      <button id="ed-tool-select" class="on">选择</button>
+      <button id="ed-tool-wall">放墙</button>
+      <button id="ed-tool-cone">放桩桶</button>
+      <button id="ed-tool-target">设车位</button>
+      <button id="ed-tool-car">设车起点</button>
+      <button id="ed-tool-size">地图尺寸</button>
+      <button id="ed-snap" class="on">网格吸附</button>
+      <h3>关卡属性</h3>
+      <div id="ed-prop-meta"></div>
+      <h3>元素属性</h3>
+      <div id="ed-prop-el"></div>
+    </aside>
+    <canvas id="editor-canvas" width="900" height="640"></canvas>
+  </main>
+  <footer>
+    <span id="editor-hint"></span>
+    <span id="ed-coord"></span>
+  </footer>
+</div>
 <script src="js/vec.js"></script>
 <script src="js/car.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/reeds_shepp.js"></script>
+<script src="js/level_store.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/render.js"></script>
+<script src="js/editor_render.js"></script>
+<script src="js/editor.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

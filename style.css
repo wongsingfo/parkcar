@@ -61,3 +61,54 @@ footer {
   background: #25292f; border-radius: 4px;
   font-size: 13px; color: #9aa0a6; min-height: 32px;
 }
+
+/* ===== 地图编辑器 ===== */
+#editor { display: none; flex-direction: column; max-width: 1240px; margin: 0 auto; }
+#editor header {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 8px 0 12px; border-bottom: 1px solid #2a2e36; margin-bottom: 12px;
+}
+#editor h1 { font-size: 22px; font-weight: 600; margin-right: 12px; }
+#ed-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#ed-toolbar select {
+  background: #2a2e36; color: #e0e0e0; border: 1px solid #4a4f58;
+  border-radius: 4px; padding: 5px 8px; font-size: 13px; max-width: 200px;
+}
+#ed-toolbar button, #ed-tools button {
+  padding: 5px 10px; background: #3a3f48; color: #e0e0e0;
+  border: 1px solid #4a4f58; border-radius: 4px; cursor: pointer; font-size: 13px;
+}
+#ed-toolbar button:hover, #ed-tools button:hover { background: #4a4f58; }
+#ed-toolbar button.primary { background: #2a6a4a; border-color: #4ade80; color: #4ade80; }
+.ed-sep { width: 1px; height: 22px; background: #4a4f58; margin: 0 4px; }
+#ed-tools button.on { background: #3a5a8a; border-color: #6aa8ff; color: #6aa8ff; }
+#editor main { display: flex; gap: 14px; align-items: flex-start; }
+#ed-tools {
+  width: 220px; flex-shrink: 0; background: #25292f; border-radius: 6px; padding: 12px;
+  font-size: 13px;
+}
+#ed-tools h3 { font-size: 13px; margin: 12px 0 6px; color: #9aa0a6; }
+#ed-tools h3:first-child { margin-top: 0; }
+#ed-tools button { display: block; width: 100%; text-align: left; margin-bottom: 4px; }
+#editor-canvas { background: #2a2e36; border: 2px solid #3a3f48; border-radius: 6px; }
+#editor footer {
+  display: flex; justify-content: space-between; gap: 12px;
+}
+#ed-coord { font-family: monospace; }
+
+.ed-field {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 6px; margin-bottom: 5px;
+}
+.ed-field span { color: #9aa0a6; font-size: 12px; flex-shrink: 0; }
+.ed-field input[type="text"], .ed-field input[type="number"] {
+  width: 90px; background: #2a2e36; color: #e0e0e0;
+  border: 1px solid #4a4f58; border-radius: 3px; padding: 3px 5px; font-size: 12px;
+}
+.ed-field input[type="text"] { width: 110px; }
+.ed-check { justify-content: flex-start; }
+.ed-check input { margin-right: 6px; }
+.ed-empty { color: #6a6f78; font-size: 12px; font-style: italic; padding: 6px 0; }
+.ed-prop-title { color: #fbbf24; font-size: 13px; margin-bottom: 6px; font-weight: 600; }
+.ed-del { margin-top: 6px; background: #4a2a2a !important; border-color: #f87171 !important; color: #f87171 !important; }
+.edit-entry { margin-top: 8px; background: #3a5a8a !important; border-color: #6aa8ff !important; color: #6aa8ff !important; }

@@ -5,7 +5,7 @@ import vm from "vm";
 const files = ["js/vec.js", "js/car.js", "js/levels.js", "js/ai.js"];
 const code = files.map(f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8")).join("\n;\n")
   + "\n;\nfunction normalizeAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;}"
-  + "\n;\nthis.LEVELS=LEVELS;this.Car=Car;this.AI=AI;this.CAR_SPEC=CAR_SPEC;"
+  + "\n;\nthis.DEFAULT_LEVELS=DEFAULT_LEVELS;this.Car=Car;this.AI=AI;this.CAR_SPEC=CAR_SPEC;"
   + "this.aiStep=aiStep;this.resetAI=resetAI;this.obbIntersect=obbIntersect;this.deg2rad=deg2rad;this.clamp=clamp;"
   + "this.normalizeAngle=normalizeAngle;";
 
@@ -21,10 +21,10 @@ sandbox.performance = sandbox.window.performance;
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox);
 
-const { Car, LEVELS, AI, aiStep, obbIntersect, deg2rad } = sandbox;
+const { Car, DEFAULT_LEVELS, AI, aiStep, obbIntersect, deg2rad } = sandbox;
 
 function testLevel(levelIdx) {
-  const level = LEVELS[levelIdx];
+  const level = DEFAULT_LEVELS[levelIdx];
   console.log(`\n=== 关卡 ${levelIdx+1}：${level.name} ===`);
   const car = new Car(level.car.x, level.car.y, level.car.heading);
   AI.active = true;
