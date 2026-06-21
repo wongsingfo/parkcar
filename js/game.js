@@ -103,8 +103,8 @@ function checkParked() {
   const dist = Math.hypot(dx, dy);
   const angDiff = Math.abs(normalizeAngle(car.heading - t.heading));
   // 默认严格匹配朝向；allowReverse 关卡允许车头朝相反方向（如倒车入库车头朝里/朝外都算）
-  const angOk = angDiff < deg2rad(10) ||
-    (t.allowReverse && Math.abs(angDiff - Math.PI) < deg2rad(10));
+  const angOk = angDiff < deg2rad(5) ||
+    (t.allowReverse && Math.abs(angDiff - Math.PI) < deg2rad(5));
   return dist < (t.tolerance || level.tolerance) && angOk;
 }
 

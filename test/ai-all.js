@@ -61,7 +61,7 @@ function testLevel(levelIdx) {
     const dist = Math.hypot(dx, dy);
     const tol = level.target.tolerance || level.tolerance;
     let angDiff = Math.abs(((car.heading - level.target.heading) + Math.PI*3) % (Math.PI*2) - Math.PI);
-    const angOk = angDiff < deg2rad(10) || (level.target.allowReverse && Math.abs(angDiff-Math.PI) < deg2rad(10));
+    const angOk = angDiff < deg2rad(5) || (level.target.allowReverse && Math.abs(angDiff-Math.PI) < deg2rad(5));
     if (dist < tol && angOk && Math.abs(car.speed) < 0.2) arrived = true;
 
     if (levelIdx === 0 && frames % 120 === 0) {

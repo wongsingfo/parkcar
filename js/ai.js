@@ -187,7 +187,7 @@ function planPath(car, level) {
     if (!p) continue;
     const runs = buildRuns(p);
     const cusps = runs.length - 1;
-    const score = cusps * 6 + p.length; // cusp 代价高，优先少换挡
+    const score = cusps * 25 + p.length; // cusp 代价极高，宁可绕远也要少换挡
     if (score < bestScore) { bestScore = score; bestPath = p; }
   }
   return bestPath;
@@ -216,7 +216,7 @@ function planToleranceManeuver(car, level, goal, tol) {
     const dh = Math.abs(normalizeAngle(node.state.heading - goal.heading));
     const score = d * 4 + dh * 5 + (node.runs || 1) * 0.8 + node.g * 0.04;
     if (score < bestScore) { bestScore = score; best = node; }
-    if (d < tol * 0.95 && dh < deg2rad(8)) return reconstructFromNode(node);
+    if (d < tol * 0.95 && dh < deg2rad(4)) return reconstructFromNode(node);
 
     for (const prim of PRIMITIVES) {
       const ns = applyPrimitive(node.state, prim, level);
@@ -295,7 +295,7 @@ function planToHeading(car, level, goal, R, tol) {
       const nk = stateKey(ns);
       if (closed.has(nk) || visited.has(nk)) continue;
       visited.add(nk);
-      const shiftCost = prim.dir !== node.state.gearSign ? 0.6 : 0;
+      const shiftCost = prim.dir !== node.state.gearSign ? 3.0 : 0; // 换挡代价高，减少 cusp
       const g = node.g + prim.len + shiftCost;
       const f = g + heuristic(ns, goal);
       open.push({
@@ -424,7 +424,11 @@ function terminalAlignCommand(car, level, runEnd) {
     return null;
   }
   if (best.gear !== car.gear) {
-    return { throttle: 0, brake: Math.abs(car.speed) > 0.05 ? 1 : 0, steer: best.steer, gear: best.gear, done: false };
+    // 换挡前必须先停稳，否则车带着惯性切方向会失控
+    if (Math.abs(car.speed) > 0.05) {
+      return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: false };
+    }
+    return { throttle: 0, brake: 0, steer: best.steer, gear: best.gear, done: false };
   }
   const speed = Math.abs(car.speed);
   return {
@@ -442,14 +446,38 @@ function trackPath(car, level, st) {
   const runs = st.runs;
   if (!runs || runs.length === 0) return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: true };
 
-  // 当前 run 与车档不符 → 等换挡（由 aiStep 处理）；这里只发期望档位
   let run = runs[st.runIdx];
+  const pts = run.points;
+  const isLastRun = st.runIdx === runs.length - 1;
+  const runEnd = pts[pts.length - 1];
+  const distToEnd = Math.hypot(runEnd.x - car.x, runEnd.y - car.y);
+
+  if (isLastRun) {
+    // 终点判定必须比游戏判定更严格，避免 AI 自己先 done 后测试仍认为没停好。
+    const tol = level.target.tolerance || level.tolerance;
+    const goalErr = targetHeadingError(car.heading, level.target, runEnd.heading);
+    const aligned = goalErr.abs < deg2rad(4);
+    if (distToEnd < tol && aligned) {
+      if (Math.abs(car.speed) < 0.2) {
+        st.done = true;
+        return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: true };
+      }
+      return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: false };
+    }
+
+    if (distToEnd < Math.max(tol + 0.3, 0.6) && goalErr.abs > deg2rad(4)) {
+      const terminalCmd = terminalAlignCommand(car, level, runEnd);
+      if (terminalCmd) return terminalCmd;
+    }
+  }
+
+  // 当前 run 与车档不符 → 等换挡（由 aiStep 处理）；这里只发期望档位。
+  // 终点微调允许临时使用非路径档位，所以这个检查必须在 terminal align 之后。
   if (run.gear !== car.gear) {
     return { throttle: 0, brake: Math.abs(car.speed) > 0.05 ? 1 : 0, steer: 0, gear: run.gear, done: false };
   }
 
   // 在当前 run 内推进最近点索引（只前进不后退）
-  const pts = run.points;
   let idx = st.idxInRun;
   while (idx < pts.length - 1) {
     const dCur = Math.hypot(pts[idx].x - car.x, pts[idx].y - car.y);
@@ -459,28 +487,7 @@ function trackPath(car, level, st) {
   }
   st.idxInRun = idx;
 
-  const isLastRun = st.runIdx === runs.length - 1;
-  const runEnd = pts[pts.length - 1];
-  const distToEnd = Math.hypot(runEnd.x - car.x, runEnd.y - car.y);
-
   if (isLastRun) {
-    // 终点判定必须比游戏判定更严格，避免 AI 自己先 done 后测试仍认为没停好。
-    const tol = level.target.tolerance || level.tolerance;
-    const goalErr = targetHeadingError(car.heading, level.target, runEnd.heading);
-    const aligned = goalErr.abs < deg2rad(8);
-    if (distToEnd < tol && aligned) {
-      if (Math.abs(car.speed) < 0.2) {
-        st.done = true;
-        return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: true };
-      }
-      return { throttle: 0, brake: 1, steer: 0, gear: car.gear, done: false };
-    }
-
-    if (distToEnd < Math.max(tol + 0.15, 0.45) && goalErr.abs > deg2rad(9)) {
-      const terminalCmd = terminalAlignCommand(car, level, runEnd);
-      if (terminalCmd) return terminalCmd;
-    }
-
     // 只有真正跑到最后一个点还没对准时才停车重规划；不要在 0.6m 内提前放弃
     // 末段小弧线，否则平行/垂直车位会差十几度停住。
     if (idx >= pts.length - 1 || distToEnd < 0.08) {
@@ -524,9 +531,12 @@ function trackPath(car, level, st) {
   const delta = ffDelta + fbDelta;
   const steer = clamp(delta / CAR_SPEC.maxSteer, -1, 1);
 
-  // 速度：低速入位，曲率大减速，靠近 run 末尾减速
-  const base = gear === "R" ? 0.5 : 0.65;
+  // 速度：低速入位；按前方 1m 路径曲率预减速（转弯半径小则慢，让转向速率跟得上）
+  const lookKappa = pathCurvatureAt(pts, Math.min(idx + 4, pts.length - 1));
+  const turnR = Math.abs(lookKappa) > 1e-4 ? 1 / Math.abs(lookKappa) : Infinity;
+  const base = gear === "R" ? 0.5 : 0.6;
   let vMax = base * (1 - Math.abs(steer) * 0.5);
+  if (turnR < 8) vMax = Math.min(vMax, Math.max(0.2, turnR * 0.08));
   if (distToEnd < 2.0) vMax = Math.min(vMax, Math.max(0.15, distToEnd * 0.45));
   vMax = Math.max(0.12, vMax);
 
