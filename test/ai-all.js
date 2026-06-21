@@ -2,7 +2,7 @@
 import { readFileSync } from "fs";
 import vm from "vm";
 
-const files = ["js/vec.js", "js/car.js", "js/levels.js", "js/ai.js"];
+const files = ["js/vec.js", "js/car.js", "js/levels.js", "js/reeds_shepp.js", "js/ai.js"];
 const code = files.map(f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8")).join("\n;\n")
   + "\n;\nfunction normalizeAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;}"
   + "\n;\nthis.LEVELS=LEVELS;this.Car=Car;this.AI=AI;this.CAR_SPEC=CAR_SPEC;"
@@ -29,11 +29,15 @@ function testLevel(levelIdx) {
   const car = new Car(level.car.x, level.car.y, level.car.heading);
   AI.active = true;
   AI.path = null;
-  AI.pathIdx = 0;
-  AI.phase = 0;
+  AI.runs = null;
+  AI.runIdx = 0;
+  AI.idxInRun = 0;
+  AI.replan = true;
   AI.stallTimer = 0;
   AI.lastPos = null;
-  AI.replanTimer = 0;
+  AI.done = false;
+  AI._stallAccum = 0;
+  AI._stallClock = 0;
 
   let dt = 1/60, frames = 0, maxFrames = 60*60;
   let crashed = false, arrived = false, replans = 0;

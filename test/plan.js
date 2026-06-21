@@ -2,7 +2,7 @@
 import { readFileSync } from "fs";
 import vm from "vm";
 
-const files = ["js/vec.js", "js/car.js", "js/levels.js", "js/ai.js"];
+const files = ["js/vec.js", "js/car.js", "js/levels.js", "js/reeds_shepp.js", "js/ai.js"];
 const code = files.map(f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8")).join("\n;\n")
   + "\n;\nfunction normalizeAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;}"
   + "\n;\nthis.LEVELS=LEVELS;this.Car=Car;this.AI=AI;this.CAR_SPEC=CAR_SPEC;"
