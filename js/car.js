@@ -12,7 +12,7 @@ const CAR_SPEC = {
   maxSpeed: 5.0,         // m/s ≈ 18 km/h（练习场景限速）
   reverseMaxSpeed: -2.5,
   accel: 2.5,            // m/s²
-  brake: 4.0,
+  brake: 7.0,            // m/s²（紧急制动级别，旧值4.0刹停偏慢）
   drag: 0.4,             // 滚动阻力系数
 };
 

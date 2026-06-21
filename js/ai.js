@@ -52,10 +52,9 @@ function isStateValid(x, y, heading, level) {
     if (obbIntersect(corners, wCorners)) return false;
   }
   if (level.cones) {
+    // 桩桶与车身 OBB 圆-矩形相交（含安全余量）
     for (const c of level.cones) {
-      for (const cn of corners) {
-        if (Math.hypot(cn.x - c.x, cn.y - c.y) < 0.35) return false;
-      }
+      if (circleOBBIntersect(c.x, c.y, 0.35, corners)) return false;
     }
   }
   return true;
@@ -540,13 +539,14 @@ function trackPath(car, level, st) {
   if (distToEnd < 2.0) vMax = Math.min(vMax, Math.max(0.15, distToEnd * 0.45));
   vMax = Math.max(0.12, vMax);
 
+  // 速度控制：宽死区 + 比例刹车，避免刹车增强后在 vMax 附近油门/刹车震荡
   let throttle = 0, brake = 0;
-  if (speed > vMax + 0.2) {
-    brake = Math.min(1, (speed - vMax) * 1.6);
-  } else if (speed < vMax - 0.2) {
-    throttle = 0.4;
+  if (speed > vMax + 0.35) {
+    brake = Math.min(0.7, (speed - vMax - 0.35) * 1.2);
+  } else if (speed < vMax - 0.35) {
+    throttle = 0.35;
   } else {
-    throttle = 0.18;
+    throttle = 0.15;
   }
 
   return { throttle, brake, steer, gear, done: false };

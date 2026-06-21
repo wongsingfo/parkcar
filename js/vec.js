@@ -58,3 +58,25 @@ function pointInPolygon(p, poly) {
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 function deg2rad(d) { return d * Math.PI / 180; }
+
+// 点到线段最短距离
+function pointSegDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 > 1e-12 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+  t = clamp(t, 0, 1);
+  const cx = ax + t * dx, cy = ay + t * dy;
+  return Math.hypot(px - cx, py - cy);
+}
+
+// 圆（cx,cy,r）是否与 OBB（4 个角点，顺/逆时针）相交
+function circleOBBIntersect(cx, cy, r, corners) {
+  // 圆心在矩形内 → 必相交
+  if (pointInPolygon({ x: cx, y: cy }, corners)) return true;
+  // 圆心到任一条边距离 < r → 相交
+  for (let i = 0; i < 4; i++) {
+    const a = corners[i], b = corners[(i + 1) % 4];
+    if (pointSegDist(cx, cy, a.x, a.y, b.x, b.y) < r) return true;
+  }
+  return false;
+}

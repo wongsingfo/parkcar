@@ -104,11 +104,10 @@ function checkCollisions() {
     if (obbIntersect(corners, wCorners)) return true;
   }
   if (level.cones) {
+    // 桩桶视为半径 0.25m 的圆，与车身 OBB 做圆-矩形相交检测
+    // （旧实现只查车身角点，车身侧面中间经过桩桶会漏判）
     for (const c of level.cones) {
-      // 桩桶视为半径 0.25m 的圆，用车身角点距离粗判
-      for (const cn of corners) {
-        if (Math.hypot(cn.x - c.x, cn.y - c.y) < 0.25 + 0.1) return true;
-      }
+      if (circleOBBIntersect(c.x, c.y, 0.25, corners)) return true;
     }
   }
   return false;
