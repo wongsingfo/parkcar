@@ -46,6 +46,7 @@ canvas {
   cursor: pointer; font-size: 13px;
 }
 #panel button:hover { background: #4a4f58; }
+#panel button.on { background: #2a6a4a; border-color: #4ade80; color: #4ade80; }
 #level-list { display: flex; flex-direction: column; gap: 4px; }
 .level-item {
   padding: 6px 10px; background: #2a2e36; border-radius: 4px;

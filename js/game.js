@@ -17,6 +17,7 @@ let level = null;
 let input = { throttle: 0, brake: 0, steer: 0, handbrake: false };
 let doneLevels = new Set();
 let statusTimer = 0;
+const aiBtn = document.getElementById("ai");
 
 const keys = {};
 window.addEventListener("keydown", (e) => {
@@ -27,6 +28,14 @@ window.addEventListener("keydown", (e) => {
   if (k === "r") loadLevel(currentLevel);
   if (k === "n") loadLevel((currentLevel + 1) % LEVELS.length);
   if (k === "g") car && car.toggleGear();
+  if (k === "a" && car) {
+    AI.active = !AI.active;
+    AI.path = null;
+    AI.pathIdx = 0;
+    AI.replanTimer = 0;
+    aiBtn.classList.toggle("on", AI.active);
+    if (AI.active) setStatus("AI 接管", "");
+  }
 });
 window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
 
@@ -40,6 +49,8 @@ function loadLevel(idx) {
   levelNameEl.textContent = `第 ${idx + 1} 关 · ${level.name}`;
   levelTitleEl.textContent = `第 ${idx + 1} 关：${level.name}`;
   levelDescEl.textContent = level.desc;
+  resetAI();
+  aiBtn.classList.remove("on");
   renderLevelList();
 }
 
@@ -112,6 +123,15 @@ function setStatus(text, cls) {
 document.getElementById("reset").onclick = () => loadLevel(currentLevel);
 document.getElementById("next").onclick = () => loadLevel((currentLevel + 1) % LEVELS.length);
 document.getElementById("shift").onclick = () => car && car.toggleGear();
+aiBtn.onclick = () => {
+  if (!car) return;
+  AI.active = !AI.active;
+  AI.path = null;
+  AI.pathIdx = 0;
+  AI.replanTimer = 0;
+  aiBtn.classList.toggle("on", AI.active);
+  if (AI.active) setStatus("AI 接管", "");
+};
 
 let lastT = performance.now();
 function loop(now) {
@@ -119,6 +139,15 @@ function loop(now) {
   lastT = now;
 
   readInput();
+  // AI 接管时覆盖 input
+  if (AI.active && !car.crashed && !car.parked) {
+    const aiCmd = aiStep(car, level, dt, currentLevel);
+    if (aiCmd) {
+      input.throttle = aiCmd.throttle;
+      input.brake = aiCmd.brake;
+      input.steer = aiCmd.steer;
+    }
+  }
   const wasMoving = !car.crashed && !car.parked;
   car.update(dt, input);
 
@@ -130,6 +159,10 @@ function loop(now) {
     doneLevels.add(currentLevel);
     renderLevelList();
     setStatus("停好了！按 N 下一关", "success");
+    if (AI.active) {
+      AI.active = false;
+      aiBtn.classList.remove("on");
+    }
   }
 
   // 渲染：相机跟随，车头朝上，世界绕车旋转
@@ -140,6 +173,7 @@ function loop(now) {
   drawWalls(ctx, level.walls);
   drawCones(ctx, level.cones);
   drawTarget(ctx, level.target);
+  if (AI.active && AI.path) drawAIPath(ctx, AI.path, AI.pathIdx);
   drawCar(ctx, car);
   ctx.restore();
 

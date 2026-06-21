@@ -52,9 +52,13 @@ function drawCones(ctx, cones) {
 }
 
 function drawTarget(ctx, target) {
+  const spec = CAR_SPEC;
+  // target.x/y 是后轴位置；非出口关，绿框画在车身中心（后轴前方 offset 处）
+  const offset = target.isExit ? 0 : (spec.length / 2 - spec.rearOverhang);
   ctx.save();
   ctx.translate(target.x, target.y);
   ctx.rotate(target.heading);
+  ctx.translate(offset, 0);
   const w = target.w, h = target.h;
   ctx.strokeStyle = target.isExit ? "#6aa8ff" : "#4ade80";
   ctx.lineWidth = 0.08;
@@ -152,7 +156,45 @@ function drawTrajectory(ctx, car) {
   ctx.setLineDash([]);
 }
 
-// 屏幕固定 UI：指向屏幕外目标的方向箭头
+// AI 规划路径：分段画，前进段青色、倒车段黄色
+function drawAIPath(ctx, path, fromIdx) {
+  if (!path || path.length < 2) return;
+  ctx.lineWidth = 0.08;
+  ctx.setLineDash([0.25, 0.15]);
+  let prevGear = null;
+  ctx.beginPath();
+  for (let i = Math.max(0, fromIdx); i < path.length; i++) {
+    const p = path[i];
+    if (i === Math.max(0, fromIdx)) {
+      ctx.moveTo(p.x, p.y);
+    } else {
+      ctx.lineTo(p.x, p.y);
+    }
+    // 档位变化时换色分段
+    if (p.gear !== prevGear && i > Math.max(0, fromIdx)) {
+      ctx.strokeStyle = prevGear === "R" ? "#fbbf24" : "#22d3ee";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(path[i - 1].x, path[i - 1].y);
+      ctx.lineTo(p.x, p.y);
+    }
+    prevGear = p.gear;
+  }
+  ctx.strokeStyle = prevGear === "R" ? "#fbbf24" : "#22d3ee";
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 路径点小圆
+  for (let i = Math.max(0, fromIdx); i < path.length; i++) {
+    const p = path[i];
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = p.gear === "R" ? "#fbbf24" : "#22d3ee";
+    ctx.fill();
+  }
+}
+
+
 function drawTargetArrow(ctx, car, target, canvasW, canvasH) {
   // 目标在屏幕坐标系下的方向：先转到车体局部，再屏幕化
   const dx = target.x - car.x;

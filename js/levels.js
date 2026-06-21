@@ -18,24 +18,19 @@ const LEVELS = [
     name: "侧方停车",
     desc: "在两辆停着的车间把车倒入路边车位。先向前开过车位，再倒车入位。",
     world: { w: 30, h: 16 },
-    car: { x: 4, y: 8, heading: 0 },
-    // 车位长 6m：后方车 x:8~12.6，车位 x:13.1~19.1，前方车 x:19.6~24.2
-    target: { x: 16.1, y: 12.3, heading: 0, w: SPOT.parallel.len, h: SPOT.parallel.wid, allowReverse: true },
+    car: { x: 1.5, y: 10.5, heading: 0 },
+    // 车位 x:5~12.5，后车 x:0.4~4.5，前车 x:13~17.6；车身中心 (8.75, 12.39)，后轴 7.46
+    target: { x: 7.46, y: 12.2, heading: 0, w: 4.63, h: 1.78, allowReverse: true },
     walls: [
-      // 路沿（下方）
       { x: 0, y: 13.5, w: 30, h: 0.6 },
-      // 上边界
       { x: 0, y: 0, w: 30, h: 0.4 },
-      // 左右边界
       { x: 0, y: 0, w: 0.4, h: 16 },
       { x: 29.6, y: 0, w: 0.4, h: 16 },
-      // 后方已停车辆（贴路沿）
-      { x: 8, y: 11.5, w: 4.6, h: 1.78 },
-      // 前方已停车辆（贴路沿）
-      { x: 19.6, y: 11.5, w: 4.6, h: 1.78 },
+      { x: 0.4, y: 11.5, w: 4.1, h: 1.78 },
+      { x: 13, y: 11.5, w: 4.6, h: 1.78 },
     ],
     hint: "提示：先开过车位，让后轮对齐前车保险杠，再向右打死倒车。",
-    tolerance: 0.4,
+    tolerance: 0.7,
   },
 
   // 2. 倒车入库：通道沿 x，车位在下方，车开过车位后倒车入位
@@ -44,8 +39,8 @@ const LEVELS = [
     desc: "垂直车位倒车入库。先开过车位，挂 R 档向右打死倒车，让车尾画弧进入车位。",
     world: { w: 28, h: 18 },
     car: { x: 17, y: 4, heading: 0 }, // 朝右，已开过车位
-    // 目标朝上 (-π/2)：车头朝通道，车尾朝车位深处 = 倒车入库姿态
-    target: { x: 14, y: 12, heading: -Math.PI / 2, w: SPOT.perpendicular.len, h: SPOT.perpendicular.wid, allowReverse: true },
+    // 车位 y:9.7~14.7（len5），车身中心 (14, 12.2)，后轴 = 中心 + 1.29 沿 -y（heading=-π/2）
+    target: { x: 14, y: 13.49, heading: -Math.PI / 2, w: 4.63, h: 1.78, allowReverse: true },
     walls: [
       // 顶部 / 底部
       { x: 0, y: 0, w: 28, h: 0.4 },
@@ -69,7 +64,7 @@ const LEVELS = [
     desc: "窄库里空间不足以一次调头，需多次前进倒退完成 180° 转向，再驶出。",
     world: { w: 22, h: 16 },
     car: { x: 4, y: 8, heading: 0 },
-    target: { x: 4, y: 8, heading: Math.PI, w: 4.6, h: 1.78 },
+    target: { x: 4, y: 8, heading: Math.PI, w: 4.63, h: 1.78 },
     walls: [
       { x: 0, y: 0, w: 22, h: 0.4 },
       { x: 0, y: 15.6, w: 22, h: 0.4 },
@@ -90,9 +85,8 @@ const LEVELS = [
     desc: "45° 斜列车位倒入。比垂直车位更友好，但需对准角度。",
     world: { w: 28, h: 16 },
     car: { x: 4, y: 3, heading: 0 },
-    // 目标车位：车体朝 -45° (即 heading = -π/4，车头朝右上)
-    // 绿框 45° 大致占 x: 13.7~18.3, y: 6.5~11.5
-    target: { x: 16, y: 9, heading: -Math.PI / 4, w: 4.6, h: 1.78, allowReverse: true },
+    // 车体朝 -45°，车身中心 (16, 9)，后轴 = 中心 - 1.29*(cos,sin)
+    target: { x: 15.09, y: 9.91, heading: -Math.PI / 4, w: 4.63, h: 1.78, allowReverse: true },
     walls: [
       { x: 0, y: 0, w: 28, h: 0.4 },
       { x: 0, y: 15.6, w: 28, h: 0.4 },
@@ -114,7 +108,7 @@ const LEVELS = [
     desc: "穿过 S 形弯道上的桩桶，练习连续转向与车身控制。",
     world: { w: 30, h: 14 },
     car: { x: 2, y: 7, heading: 0 },
-    target: { x: 27, y: 7, heading: 0, w: 4.6, h: 1.78, isExit: true },
+    target: { x: 27, y: 7, heading: 0, w: 6, h: 3, isExit: true },
     walls: [
       { x: 0, y: 0, w: 30, h: 0.4 },
       { x: 0, y: 13.6, w: 30, h: 0.4 },
@@ -138,7 +132,8 @@ const LEVELS = [
     world: { w: 22, h: 18 },
     car: { x: 3, y: 3, heading: Math.PI / 2 }, // 朝下
     // 车在 (3, 9) 开始左转，圆心 (8.3, 9)，后轴画弧 90° 到 (8.3, 14.2)，车头朝 +x
-    target: { x: 16, y: 14.2, heading: 0, w: 4.6, h: 1.78 },
+    // 车身中心 (16, 14.2)，后轴 = 16 - 1.29 = 14.71
+    target: { x: 14.71, y: 14.2, heading: 0, w: 4.63, h: 1.78 },
     walls: [
       // 外框
       { x: 0, y: 0, w: 22, h: 0.4 },
